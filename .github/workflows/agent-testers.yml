@@ -96,6 +96,10 @@ permissions:
 
 jobs:
   plan:
+    # Waves: every run waits here for the owner's approval (environment "testers",
+    # required reviewer). Every other job needs plan, so nothing builds and no
+    # model tokens are spent until it is approved.
+    environment: testers
     runs-on: ubuntu-latest
     outputs:
       android: ${{ steps.m.outputs.android }}
