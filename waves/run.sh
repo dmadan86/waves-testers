@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Start a run of AI testers on Waves.
+#   bash waves/run.sh                          # 1 Android + 1 iOS tester on main
+#   bash waves/run.sh anna,malik clara,jonas   # pick personas (personas.json), or "all" / "none"
+#   REF=my-branch BRIEF=waves/briefs/home.md bash waves/run.sh
+set -euo pipefail
+ANDROID=${1:-anna}
+IOS=${2:-clara}
+args=(-f source_repo=dmadan86/waves -f ref="${REF:-main}" -f app_dir=apps/mobile
+  -f app_id=app.waves.mobile -f framework=expo
+  -f android_build='bash "$GITHUB_WORKSPACE/waves/android.sh"' -f apk_path=waves.apk
+  -f ios_build='bash "$GITHUB_WORKSPACE/waves/ios.sh"' -f ios_app_path=waves-sim.app
+  -f android_personas="$ANDROID" -f ios_personas="$IOS")
+args+=(-f brief="${BRIEF:-waves/brief.md}")
+gh workflow run agent-testers.yml -R dmadan86/waves-testers "${args[@]}"
+sleep 5
+gh run list -R dmadan86/waves-testers --workflow agent-testers.yml -L 1
