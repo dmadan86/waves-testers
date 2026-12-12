@@ -62,7 +62,10 @@ if [ -n "${NETWORK:-}" ]; then
 fi
 adb emu geo fix "${GEO#*,}" "${GEO%,*}" >/dev/null 2>&1   # longitude first
 adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-adb logcat -c; sleep 5
+sleep 15
+# Waves: what the app logged since launch and whether a screenshot works (encrypted with the results)
+{ echo "screencap bytes: $(adb exec-out screencap -p | wc -c)"; adb logcat -d -t 4000 '*:W' ReactNativeJS:V AndroidRuntime:E; } > "results/$PERSONA/logcat-start.txt" 2>&1
+adb logcat -c; sleep 2
 # map=changes: what changed since the kept map of this app, with no model. The robot maps the app
 # (scripts/android/crawl.py), scripts/map_diff.py compares it with traces/<app>/map.json, then the
 # kept traces of replay_traces, if any, replay once each below: a trace that still passes went
@@ -187,4 +190,5 @@ if [ "${REPLAY_PATH:-false}" = true ]; then
     [ -f "$d/trace.json" ] && { python3 scripts/ecr_replay.py "$d" --ecr .ecr --persona "$PERSONA" || true; }   # never fails the run
   done
 fi
+adb logcat -d -t 6000 '*:W' ReactNativeJS:V AndroidRuntime:E > "results/$PERSONA/logcat-end.txt" 2>&1
 echo "Agent finished (exit $CODE), $(find "results/$PERSONA" -type f | wc -l) files"
