@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # Shared setup for the Waves builds. Sourced from android.sh / ios.sh with the
 # working directory at the app folder (src/apps/mobile).
 #
@@ -29,3 +30,13 @@ echo "node $(node -v), pnpm $(pnpm -v)"
 cd "$REPO"
 pnpm install --frozen-lockfile --filter "@waves/mobile..."
 cd "$APP"
+
+# Tester builds only: show the Forecast and Reminders preview switches in Profile. The app hides
+# them unless the build is a dev build or its id ends in ".preview" (src/lib/forecast/enabled.ts);
+# this copy of the source is built for the testers and thrown away. Warn if the app changed.
+SWITCH=src/lib/forecast/enabled.ts
+if grep -q 'return __DEV__ ||' "$SWITCH"; then
+  sed -i.bak 's/return __DEV__ ||/return true ||/' "$SWITCH" && rm -f "$SWITCH.bak"
+else
+  echo "warning: $SWITCH changed: the preview switches may be hidden in this build" >&2
+fi

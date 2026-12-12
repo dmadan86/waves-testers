@@ -1,5 +1,8 @@
 # About the app you are testing: Waves
 
+Read AGENT_BRIEF.md first: its tools, rules and final report files all apply.
+This file is about the app; the per-feature briefs in waves/briefs/ add steps.
+
 Waves keeps track of money: expenses shared in groups (trips, flatmates,
 friends), who owes whom and settling up, a private Personal tab for your own
 spending, and a Business area for small companies.
