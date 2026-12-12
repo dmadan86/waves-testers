@@ -3,11 +3,10 @@
 Read AGENT_BRIEF.md and waves/brief.md first: tools, rules and report files all apply.
 Only the mission changes: follow the steps below and check each "Expect".
 
-Needs: `REF=main`. Path A (Personal "Work claims") needs a signed-in test account, since
-Personal is behind a sign-in wall. Path B (a Business space) can be done as a guest if the
-Business space is your one guest group. Do the path you can reach and say which in report.md.
+Needs: `REF=main`. Sign in with your test phone first (waves/brief.md, "How to get in").
+Do both paths.
 
-## A. Personal, Work claims (signed-in test account)
+## A. Personal, Work claims
 1. Personal tab, then its tools: open "Work claims". Expect the title "Work claims" and the hint
    "Pick dates or tap the expenses to claim, then make one PDF with the bills."
 2. Expect period chips "Today", "This week", "This month", "All", a "Work claims only" switch and
@@ -25,8 +24,8 @@ Business space is your one guest group. Do the path you can reach and say which 
    Expect the same data in each. Try "Print" and "Add place". Expect no crash.
 7. Go back with nothing selected and tap "Make claim" again: expect it to refuse politely.
 
-## B. Business space (works as a guest)
-8. Create a Business space as your one guest group (Home, new group, "For work?" or the Business
+## B. Business space
+8. Create a Business space (Home, new group, "For work?" or the Business
    option). Open it, find Team or People and open your own statement (a member's page with
    "Make claim"). Tap "Make claim".
    Expect the same kind of preview. If your own member page has no such button, say so.

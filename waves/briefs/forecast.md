@@ -4,21 +4,19 @@ Read AGENT_BRIEF.md and waves/brief.md first: tools, rules and report files all 
 Only the mission changes: follow the steps below and check each "Expect".
 
 Needs: `REF=main`. The build must show the "Forecast preview" switch (waves/android.sh
-and waves/ios.sh patch that in). Personal is behind a sign-in wall, so a guest can only
-do part A. Part B needs a signed-in test account (see waves/README.md, "What a guest can
-reach"). If you are a guest, do A, write "B blocked: guest" in report.md and stop.
+and waves/ios.sh patch that in). Sign in with your test phone first (waves/brief.md, "How to get
+in"), then do both parts.
 
-## A. The switch (a guest can do this)
+## A. The switch
 1. Open Profile (the avatar or settings entry on Home). Scroll the settings list.
    Expect: a row "Forecast preview" with the line "Today's target and goals, worked out on your phone".
    If the row is missing: major, say that the build is a public build (switch hidden).
 2. Open the row, turn on "Show Forecast". Go back to Profile and open it again.
    Expect: the switch is still on (settings are read when a screen opens).
-3. Open the Personal tab as a guest.
-   Expect: a sign-in wall for Personal, not the ledger. Note the wording. A crash or an empty
-   white screen is a blocker.
+3. Open the Personal tab.
+   Expect: the Personal ledger, not a sign-in wall. A crash or an empty white screen is a blocker.
 
-## B. The card and the screen (signed-in test account only)
+## B. The card and the screen
 4. Open the Personal tab. Expect, top to bottom: the hero (verdict card), then the Forecast card,
    then the Ask card. The Forecast card must sit directly under the hero, above Ask.
 5. Expect the hero to show "So far" with the spent figure. The words "Safe to spend today" and
@@ -48,4 +46,4 @@ reach"). If you are a guest, do A, write "B blocked: guest" in report.md and sto
 
 ## Report
 In `findings.json` use `screen` names "Profile", "Personal", "Forecast". Mark each step you could
-not do with the reason (guest wall, switch missing, no data).
+not do with the reason (switch missing, no data).

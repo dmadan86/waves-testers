@@ -4,19 +4,15 @@ Read AGENT_BRIEF.md and waves/brief.md first: tools, rules and report files all 
 Only the mission changes: follow the steps below and check each "Expect".
 
 Needs: `REF=main`; the build must show the "Reminders preview" switch (waves/android.sh and
-waves/ios.sh patch that in). A Family space needs an account with a verified phone number, so
-a guest cannot create one (part A only). Part B needs a signed-in test account with a verified
-phone (see waves/README.md). Alone in the space you can only assign a reminder to "You", which
+waves/ios.sh patch that in). Sign in with your test phone first (waves/brief.md, "How to get in"):
+its number is verified, so you can create a Family space. Alone in the space you can only assign a reminder to "You", which
 is enough for every step below.
 
-## A. Switch and guest limit (a guest can do this)
+## A. Switch
 1. Profile, scroll the settings list. Expect a row "Reminders preview" ("Family reminders on
    this phone"). Open it, turn on "Show Family reminders", go back and open it again: still on.
-2. Home, create a new space and pick Family. Expect, as a guest, a message that a verified phone
-   number is needed (not a crash and not a half-created group). Note the exact wording. Write
-   "B blocked: guest" in report.md and stop.
 
-## B. The flow (signed-in test account with a verified phone)
+## B. The flow
 3. Open (or create) a Family space. Expect, on its home, a card "Reminders" with the line
    "Medicine, school, trips and more". If it is missing, check the switch from step 1 first.
 4. Tap it. Expect the screen "Reminders" with sections Today, Upcoming, Done and the empty
