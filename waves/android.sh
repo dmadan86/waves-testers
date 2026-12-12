@@ -5,6 +5,6 @@
 . "$GITHUB_WORKSPACE/waves/common.sh"
 CI=1 pnpm exec expo prebuild --platform android --clean --no-install
 cd android
-./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon
+./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon
 cd ..
 cp "$(find android/app/build/outputs/apk/release -name '*.apk' | head -1)" waves.apk
