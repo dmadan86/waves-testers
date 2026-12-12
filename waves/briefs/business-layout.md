@@ -2,9 +2,9 @@
 
 Read AGENT_BRIEF.md and waves/brief.md first: tools, rules and report files all apply.
 Only the mission changes: this is a layout and consistency check, and every step works for a
-guest whose one group is a Business space.
+signed-in test user (see waves/brief.md, "How to get in").
 
-Needs: `REF=main`. No account needed.
+Needs: `REF=main`. Sign in with your test phone first.
 
 1. On Home, create a new group and choose Business ("For work?" in the new group form, or
    "Create a new business"). Name it "Test Business". Create it. Expect to land on the Business
