@@ -17,6 +17,9 @@ if [ -z "${BUILD_ARGS_SECRET:-}" ]; then
   exit 1
 fi
 printf '%s' "$BUILD_ARGS_SECRET" | base64 -d | tar -xz -C "$APP"
+# Release builds block screenshots unless this is set: without it every tester
+# screenshot (and every card of the map) is black.
+export EXPO_PUBLIC_ALLOW_SCREENSHOTS=1
 
 export N_PREFIX="$HOME/.n"
 export PATH="$N_PREFIX/bin:$PATH"
