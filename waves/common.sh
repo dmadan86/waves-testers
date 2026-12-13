@@ -20,6 +20,9 @@ printf '%s' "$BUILD_ARGS_SECRET" | base64 -d | tar -xz -C "$APP"
 # Release builds block screenshots unless this is set: without it every tester
 # screenshot (and every card of the map) is black.
 export EXPO_PUBLIC_ALLOW_SCREENSHOTS=1
+# Phone sign-in on the CI emulator: Play Integrity fails there, so Firebase falls back to
+# reCAPTCHA. This skips app verification, which Firebase allows only for test numbers.
+export EXPO_PUBLIC_PHONE_TEST_MODE=1
 
 export N_PREFIX="$HOME/.n"
 export PATH="$N_PREFIX/bin:$PATH"
