@@ -1,0 +1,53 @@
+# Brief: map every signed-in screen of Waves
+
+Waves is a money app: split costs in groups with friends, a Personal area for your own
+spending, a Family area, and a Business area for small companies.
+
+How to get in: sign in with your own test phone number. Read
+`results/<persona>/login.txt` (Read tool): it has two lines, TEST_PHONE (the
+number, with +1) and TEST_OTP (the 6-digit code); the same values are the
+environment variables TEST_PHONE and TEST_OTP. On the first screen choose
+phone sign-in, type TEST_PHONE (tap the field first, type it with the type
+tool), ask for the code, and when asked for the code type TEST_OTP. No SMS is
+sent: that code always works for your number. Use only your own number.
+Never use Google or Apple sign-in, they cannot work on this test phone. Never
+write the code or the number into report.md or findings.json: say "signed in
+with the test phone". The app is the staging build: data you make is test data,
+so every signed-in part (Personal, Family, Business, groups) is yours to test.
+
+Once signed in (skip the intro tour if it shows), follow briefs/map.md below, from the home
+screen: the signed-out screens are already mapped, do not spend actions on them. Visit
+every tab, then Personal, Family, Business and a group, each one's settings and add/edit
+screens. Never sign out, delete, pay or buy. Budget: about 120 actions instead of 60.
+
+Read AGENT_BRIEF.md first: its tools and rules apply, except the budget and the
+final report, which change below. You are not a persona this time: you are the
+map maker. Use the device settings of your persona (language, text size, theme),
+but not its patience or goal. Your job is to reach every screen of the app once,
+so that the paths of the personas can be drawn on a complete map.
+
+1. Explore breadth first. On each new screen, take the screenshot, then open each
+   control that leads somewhere (buttons, tabs, list rows, menu entries, links),
+   one at a time, and come back (Back, or the app's own back control) before you
+   open the next one. Do not fill the same form twice: once is enough to see where
+   it leads.
+2. A screen is new when its layout or its purpose is new, not when only its data
+   changed (a list with one more item is the same screen).
+3. Use test data only, as in AGENT_BRIEF.md. Never confirm a destructive action that
+   cannot be undone on a real account (delete account, pay). Note it and go back.
+4. Budget: about 60 actions. Stop earlier when every control you saw has been opened.
+   A crash or a dead end is a finding: note it, as usual, and go on elsewhere.
+
+## Final report
+
+1. `results/<persona>/report.md`: the list of screens you found, each with its name,
+   the screenshot numbers where it appears, and how to reach it from the launch
+   ("Welcome > Get started > Sign-up"). Then the controls you could not open, and why.
+   Then any bug you met, in the usual format.
+2. `results/<persona>/findings.json`:
+   `{"mode": "map", "issues": [...], "screens_found": [{"name": "Sign-up", "screens": ["03", "04"], "path": "Welcome > Get started"}]}`.
+   `"mode": "map"` tells the dashboard that this path is the map maker's, not a persona's.
+
+Your taps are written to `trace.json` like any tester's, so each screen you found has
+a path that replays with no model ([docs/replay.md](../docs/replay.md)). Open the run
+with the persona runs in the dashboard: `python3 scripts/dashboard.py runs/<map run> runs/<persona run>`.
