@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Start a run of AI testers on Waves.
-#   bash waves/run.sh                          # 1 Android + 1 iOS tester on main
+#   bash waves/run.sh                          # 2 Android (anna small phone, ben big phone) + 1 iOS tester on main
 #   bash waves/run.sh anna,malik clara,jonas   # pick personas (personas.json), or "all" / "none"
 #   REF=my-branch BRIEF=waves/briefs/home.md bash waves/run.sh
 set -euo pipefail
-ANDROID=${1:-anna}
+ANDROID=${1:-anna,ben}
 IOS=${2:-clara}
 args=(-f source_repo=dmadan86/waves -f ref="${REF:-main}" -f app_dir=apps/mobile
   -f app_id=app.waves.mobile -f framework=expo
