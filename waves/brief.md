@@ -7,16 +7,16 @@ Waves keeps track of money: expenses shared in groups (trips, flatmates,
 friends), who owes whom and settling up, a private Personal tab for your own
 spending, and a Business area for small companies.
 
-How to get in: sign in with your own test phone number. Read
-`results/<persona>/login.txt` (Read tool): it has two lines, TEST_PHONE (the
-number, with +1) and TEST_OTP (the 6-digit code); the same values are the
-environment variables TEST_PHONE and TEST_OTP. On the first screen choose
-phone sign-in, type TEST_PHONE (tap the field first, type it with the type
-tool), ask for the code, and when asked for the code type TEST_OTP. No SMS is
-sent: that code always works for your number. Use only your own number.
-Never use Google or Apple sign-in, they cannot work on this test phone. Never
-write the code or the number into report.md or findings.json: say "signed in
-with the test phone". The app is the staging build: data you make is test data,
+How to get in: sign in with your own test email and password. Read
+`results/<persona>/login.txt` (Read tool): it has two lines, TEST_EMAIL and
+TEST_PASSWORD; the same values are the environment variables TEST_EMAIL and
+TEST_PASSWORD. On the first screen tap "Sign in" next to "Have an account?" at
+the bottom (not phone, not Google or Apple), tap the email field and type
+TEST_EMAIL, tap the Password field and type TEST_PASSWORD (type them with the
+type tool), then tap the sign-in button. Use only your own account.
+Never use phone, Google or Apple sign-in, they cannot work on this test emulator. Never
+write the email or the password into report.md or findings.json: say "signed in
+with the test account". The app is the staging build: data you make is test data,
 so every signed-in part (Personal, Family, Business, groups) is yours to test.
 
 Look hard at layout: things cut off at the screen edges, icons and labels

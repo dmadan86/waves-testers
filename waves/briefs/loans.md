@@ -5,7 +5,7 @@ Only the mission changes: follow the steps below and check each "Expect".
 
 Needs: `REF=feat/loan-events` (the work is in an open pull request, not on main yet; on main
 the Loans screen only has the simple "I borrowed / I lent" form, so every step below fails
-there). Loans live in Personal. Sign in with your test phone first (waves/brief.md, "How to get in").
+there). Loans live in Personal. Sign in with your test account first (waves/brief.md, "How to get in").
 
 ## Steps
 1. Personal tab, then the Planning area: the switch "Recurring | Budgets | Loans". Tap "Loans".
