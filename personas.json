@@ -9,6 +9,15 @@
     "device": {"name": "Small phone, Android 14", "profile": "Nexus 5", "android_api": 34, "font_scale": 1.3, "theme": "light"}
   },
   {
+    "id": "ben",
+    "platform": "android",
+    "profile": "Office manager, 39, big phone, normal text, careful reader.",
+    "goal": "Create an account and set up his first item without help.",
+    "locale": "en-GB",
+    "geo": [51.5072, -0.1276],
+    "device": {"name": "Big phone, Android 14", "profile": "pixel_8", "android_api": 34, "font_scale": 1.0, "theme": "light"}
+  },
+  {
     "id": "malik",
     "platform": "android",
     "profile": "Student, 21, skips every text, taps fast, dark mode everywhere.",
