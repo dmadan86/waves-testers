@@ -4,7 +4,7 @@ Read AGENT_BRIEF.md and waves/brief.md first: tools, rules and report files all 
 Only the mission changes: follow the steps below and check each "Expect".
 
 Needs: `REF=feat/retire-couple` (open pull request; on main the Couple space still exists, so
-step 2 correctly fails there). Sign in with your test phone first (waves/brief.md, "How to get in"):
+step 2 correctly fails there). Sign in with your test account first (waves/brief.md, "How to get in"):
 its number is verified, so you can finish creating a Family space.
 
 ## A. Pickers

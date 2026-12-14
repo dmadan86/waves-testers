@@ -9,21 +9,20 @@ bash waves/collect.sh <run id>                                          # decryp
 bash waves/codex-review.sh <run id> [waves/briefs/forecast.md]          # runs/<run id>/CODEX_REVIEW.md
 ```
 
-## Test phones (staging)
+## Test logins (staging)
 
-Testers sign in with their own fictional test phone (+1555010xxxx, one per persona in
-personas.json). Supabase "test phone numbers" on the STAGING project accept a fixed code for each,
-so no SMS is sent. The `TEST_PHONE_LOGINS` secret holds `persona=+1555...:code` lines; the
-workflow step `waves/login.sh` gives each tester only its own number and code, as
-`results/<persona>/login.txt` (encrypted with the results) and as the env vars TEST_PHONE and
-TEST_OTP. The `BUILD_ARGS` secret must point the build at staging (made with `waves/set-config.sh`
-from a copy of the app's `.env` with the staging URL and key). The codes expire after a year:
-re-set them in the Supabase staging auth settings and the secret together.
+Testers sign in with their own email and password on the STAGING Supabase project
+(waves-tester-<persona>@example.com, one per persona in personas.json, made with the admin API,
+email already confirmed). The `TEST_EMAIL_LOGINS` secret holds `persona=email:password` lines;
+waves/login.sh hands each tester only its own, as `results/<persona>/login.txt` (encrypted with
+the results) and as the env vars TEST_EMAIL and TEST_PASSWORD. The `BUILD_ARGS` secret must point
+the build at staging (made with `waves/set-config.sh` from a copy of the app's `.env` with the
+staging URL and key). Phone sign-in is not used: Firebase phone auth fails on CI emulators.
 
 ## Feature briefs (`waves/briefs/`)
 
 Step-by-step test cases with "Expect" lines, used as `BRIEF=`. Each one begins with signing in with
-the test phone (waves/brief.md, "How to get in").
+the test account (waves/brief.md, "How to get in").
 
 | Brief | `REF` |
 |---|---|

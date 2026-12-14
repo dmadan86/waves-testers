@@ -4,7 +4,7 @@ Read AGENT_BRIEF.md and waves/brief.md first: tools, rules and report files all 
 Only the mission changes: follow the steps below and check each "Expect".
 
 Needs: `REF=main`. The build must show the "Forecast preview" switch (waves/android.sh
-and waves/ios.sh patch that in). Sign in with your test phone first (waves/brief.md, "How to get
+and waves/ios.sh patch that in). Sign in with your test account first (waves/brief.md, "How to get
 in"), then do both parts.
 
 ## A. The switch

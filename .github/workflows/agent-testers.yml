@@ -328,7 +328,7 @@ jobs:
 
       - name: Test login
         env:
-          TEST_PHONE_LOGINS: ${{ secrets.TEST_PHONE_LOGINS }}
+          TEST_EMAIL_LOGINS: ${{ secrets.TEST_EMAIL_LOGINS }}
           PERSONA: ${{ matrix.persona }}
         run: bash waves/login.sh
 
@@ -464,7 +464,7 @@ jobs:
 
       - name: Test login
         env:
-          TEST_PHONE_LOGINS: ${{ secrets.TEST_PHONE_LOGINS }}
+          TEST_EMAIL_LOGINS: ${{ secrets.TEST_EMAIL_LOGINS }}
           PERSONA: ${{ matrix.persona }}
         run: bash waves/login.sh
 
@@ -544,7 +544,7 @@ jobs:
       # the tester is told where a link to one of them would have gone.
       - name: Test login
         env:
-          TEST_PHONE_LOGINS: ${{ secrets.TEST_PHONE_LOGINS }}
+          TEST_EMAIL_LOGINS: ${{ secrets.TEST_EMAIL_LOGINS }}
           PERSONA: ${{ matrix.persona }}
         run: bash waves/login.sh
 
