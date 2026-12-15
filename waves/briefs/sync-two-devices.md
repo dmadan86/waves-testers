@@ -31,9 +31,8 @@ you drive TWO phones at once, you are TWO people, and the tools go through one w
 6. a: delete the expense (open it, the delete action, confirm). Expect it gone on a.
 7. b: pull to refresh. Expect it gone within 60 s; both balances back to what they were in step 1. Screenshot both.
 8. Offline edit (skip if it takes more than 15 actions): a: add `SYNC t2 coffee`, 100, paid by Anna, split equally. b: confirm it arrives.
-   Then b: airplane mode on (`bash waves/dev.sh b adb shell cmd connectivity airplane-mode enable`, or settings put global
-   airplane_mode_on 1 plus the broadcast), edit the expense to 200 and save. Expect it saved locally and maybe a "pending" mark.
-   a: still shows 100. Turn airplane mode off on b (`... airplane-mode disable`), wait 30 s. Expect a shows 200.
+   Then b: airplane mode on (`bash waves/dev.sh b adb shell cmd connectivity airplane-mode enable`; if that is refused or does nothing, `adb shell svc wifi disable` and `svc data disable`), edit the expense to 200 and save. Expect it saved locally and maybe a "pending" mark.
+   a: still shows 100. Turn airplane mode off on b (`... airplane-mode disable`, or `svc wifi enable`), wait 30 s. Expect a shows 200.
    Then a deletes `SYNC t2 coffee` and b confirms it is gone.
 9. Compare the balance on both phones after every step: they must agree. Any difference is a bug.
 
