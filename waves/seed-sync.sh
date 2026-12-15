@@ -16,7 +16,12 @@ case "$MODE" in
   *) echo "unknown mode $MODE"; exit 1 ;;
 esac
 cred() { printf '%s\n' "$TEST_EMAIL_LOGINS" | grep "^$1=" | head -1 | cut -d= -f2-; }
-api() { curl -fsS -H "apikey: $K" -H "Authorization: Bearer ${TOKEN:-$K}" -H "Content-Type: application/json" "$@"; }
+api() { # on failure print the HTTP status and the server's error body (never the request: it can hold a password)
+  local out code; out=$(mktemp)
+  code=$(curl -sS -o "$out" -w '%{http_code}' -H "apikey: $K" -H "Authorization: Bearer ${TOKEN:-$K}" -H "Content-Type: application/json" "$@") || { rm -f "$out"; return 1; }
+  if [ "$code" -ge 400 ]; then echo "seed: HTTP $code: $(head -c 400 "$out")" >&2; rm -f "$out"; return 1; fi
+  cat "$out"; rm -f "$out"
+}
 login() { # sets TOKEN_<persona> and ID_<persona>
   local v email pw r
   v=$(cred "$1"); email=${v%%:*}; pw=${v#*:}
