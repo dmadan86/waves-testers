@@ -8,6 +8,11 @@ name: Agent testers
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: "personas = one emulator per persona (default). sync = two emulators, one agent, anna and ben in a shared group. sync-company = three emulators (ben owner, anna and malik employees). Waves only: waves/sync_agent.sh"
+        type: choice
+        options: [personas, sync, sync-company]
+        default: personas
       android_personas:
         description: Android personas from personas.json (comma-separated, all = every Android persona, none = skip Android)
         default: "anna,malik"
@@ -249,6 +254,7 @@ jobs:
 
   android:
     needs: [plan, build-android]
+    if: inputs.mode == 'personas'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -390,8 +396,77 @@ jobs:
         if: always()
         with: { name: "results-${{ matrix.persona }}", path: results.enc/, retention-days: 14 }
 
+  # Waves multi-device scenarios: ONE job boots several emulators (ports 5554, 5556, 5558) and ONE
+  # agent plays the people, one per emulator, through waves/dev.sh (see waves/README.md).
+  sync:
+    needs: [plan, build-android]
+    if: inputs.mode != 'personas'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v8
+        with: { name: app-android }
+      - name: Decrypt APK
+        env: { ARTIFACT_PASSPHRASE: "${{ secrets.ARTIFACT_PASSPHRASE }}" }
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -in app.apk.enc -out app.apk -pass env:ARTIFACT_PASSPHRASE
+      - run: pip install -q pillow && npm install -g --silent @anthropic-ai/claude-code
+      - name: Block analytics and ad hosts
+        env: { HOSTS: "${{ inputs.block_hosts }}" }
+        run: |
+          sudo apt-get install -y -qq dnsmasq dnsutils >/dev/null 2>&1 || { sudo apt-get update -qq && sudo apt-get install -y -qq dnsmasq dnsutils >/dev/null; }
+          { printf 'listen-address=127.0.0.1\nbind-interfaces\nno-resolv\nserver=8.8.8.8\nserver=1.1.1.1\n'
+            for h in $HOSTS; do printf 'address=/%s/0.0.0.0\naddress=/%s/::\n' "$h" "$h"; done; } | sudo tee /etc/dnsmasq.d/block.conf >/dev/null
+          sudo systemctl restart dnsmasq
+          for h in $HOSTS; do for ip in $(dig +short A "$h" @8.8.8.8 | grep -E '^[0-9.]+$'); do sudo iptables -I OUTPUT -d "$ip" -j REJECT; done; done
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      # The service-role key lives in this step only: the agent step never sees it.
+      - name: Seed the staging group or company
+        env:
+          STAGING_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SERVICE_ROLE_KEY }}
+          TEST_EMAIL_LOGINS: ${{ secrets.TEST_EMAIL_LOGINS }}
+          MODE: ${{ inputs.mode }}
+        run: bash waves/seed-sync.sh "$MODE"
+      - name: Test logins
+        env: { TEST_EMAIL_LOGINS: "${{ secrets.TEST_EMAIL_LOGINS }}" }
+        run: for p in anna ben malik; do PERSONA=$p bash waves/login.sh; done
+      - name: Emulators + agent
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ inputs.llm_base_url }}
+          MODE: ${{ inputs.mode }}
+          APP_ID: ${{ inputs.app_id }}
+          BRIEF: ${{ inputs.brief }}
+          MODEL: ${{ inputs.model }}
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 2560M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -dns-server 127.0.0.1
+          script: bash waves/sync_agent.sh
+      - name: Restore the workflow's own scripts
+        if: always()
+        run: git checkout -- scripts results_public.pem
+      - name: Encrypt results
+        if: always()
+        run: bash scripts/encrypt_results.sh sync
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: results-sync, path: results.enc/, retention-days: 14 }
+
   ios:
     needs: [plan, build-ios]
+    if: inputs.mode == 'personas'
     runs-on: macos-15   # tests stay here: simulator screenshots fail on the macOS 27 image; the .app is built on xcode-27
     timeout-minutes: 120
     strategy:
@@ -503,7 +578,7 @@ jobs:
 
   web:
     needs: plan
-    if: needs.plan.outputs.web != '[]'
+    if: inputs.mode == 'personas' && needs.plan.outputs.web != '[]'
     # Playwright 1.58.0 has no dependency list yet for Ubuntu 26.04, which
     # ubuntu-latest now resolves to, so `playwright install --with-deps` fails
     # before the browser even starts (#46). Pin to 24.04 until Playwright adds support.
