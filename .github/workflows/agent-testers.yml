@@ -86,10 +86,6 @@ on:
       replay_traces:
         description: "Experimental, Android: no agent. Replays the traces kept in this folder (<folder>/<persona>/*.trace.json) on each persona's phone, with no model (docs/replay.md)"
         default: ""
-      replay_times:
-        description: "With replay_traces: replays of each trace, the last one with the network of the tools closed"
-        type: number
-        default: 20
       repair:
         description: "With replay_traces, uses your model credit: when a trace does not replay as recorded, at most this many proposals of the agent for the step, each checked by ecr repair (docs/replay.md). Add ', public' to print the proposals (open-source apps only)"
         default: ""
@@ -362,7 +358,7 @@ jobs:
           REPLAY_PATH: ${{ inputs.replay_path }}
           MAP: ${{ inputs.map }}
           REPLAY_TRACES: ${{ inputs.replay_traces }}
-          REPLAY_TIMES: ${{ inputs.replay_times }}
+          REPLAY_TIMES: 20   # was an input; GitHub allows 25 inputs and mode needed the slot
           REPAIR: ${{ inputs.repair }}
           REPLAY_CLOSED_GROUP: ${{ inputs.replay_traces != '' && 'noinet' || '' }}
           REPLAY_PARAMS: ${{ inputs.replay_traces != '' && secrets.REPLAY_PARAMS || '' }}
