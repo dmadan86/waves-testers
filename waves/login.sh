@@ -6,7 +6,7 @@
 # TEST_EMAIL / TEST_PASSWORD for later steps. Both values are masked in the logs. Never prints them.
 set -euo pipefail
 line=$(printf '%s\n' "${TEST_EMAIL_LOGINS:-}" | grep "^${PERSONA}=" | head -1) || true
-[ -n "$line" ] || { echo "No test login for $PERSONA: the tester has no account to sign in with"; exit 0; }
+[[ -n "$line" ]] || { echo "No test login for $PERSONA: the tester has no account to sign in with"; exit 0; }
 v=${line#*=}; email=${v%%:*}; password=${v#*:}
 echo "::add-mask::$email"; echo "::add-mask::$password"
 printf 'TEST_EMAIL=%s\nTEST_PASSWORD=%s\n' "$email" "$password" >> "$GITHUB_ENV"

@@ -17,16 +17,16 @@ case "${1:-} ${2:-}" in
   *) deny "$*" ;;
 esac
 shift   # adb
-if [ "${1:-}" = -s ]; then [ "${2:-}" = "$S" ] || deny "-s must be $S"; shift 2; fi
+if [[ "${1:-}" = -s ]]; then [[ "${2:-}" = "$S" ]] || deny "-s must be $S"; shift 2; fi
 case "$*" in *[\;\|\&\$\`\<\>\(\)\\\"\']*|*$'\n'*) deny "metacharacters: $*" ;; esac
 APP=${APP_ID:-app.waves.mobile}
 case "${1:-} ${2:-} ${3:-}" in
   "shell input "*|"shell screencap "*|"shell dumpsys window"*|"shell date "*|"shell date") ;;
-  "exec-out screencap -p") [ $# -eq 3 ] || deny "$*" ;;
-  "shell svc wifi"|"shell svc data") case "${4:-}" in enable|disable) [ $# -eq 4 ] || deny "$*" ;; *) deny "$*" ;; esac ;;
-  "shell cmd connectivity") [ "${4:-}" = airplane-mode ] && case "${5:-}" in enable|disable) [ $# -eq 5 ] ;; *) false ;; esac || deny "$*" ;;
+  "exec-out screencap -p") [[ $# -eq 3 ]] || deny "$*" ;;
+  "shell svc wifi"|"shell svc data") case "${4:-}" in enable|disable) [[ $# -eq 4 ]] || deny "$*" ;; *) deny "$*" ;; esac ;;
+  "shell cmd connectivity") [[ "${4:-}" = airplane-mode ]] && case "${5:-}" in enable|disable) [[ $# -eq 5 ]] ;; *) false ;; esac || deny "$*" ;;
   "shell am start") case "$*" in *"$APP"*) ;; *) deny "am start only for $APP" ;; esac ;;
-  "shell monkey -p") [ "${4:-}" = "$APP" ] || deny "monkey only for $APP" ;;
+  "shell monkey -p") [[ "${4:-}" = "$APP" ]] || deny "monkey only for $APP" ;;
   *) deny "$*" ;;
 esac
 exec adb "$@"

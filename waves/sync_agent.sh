@@ -8,17 +8,17 @@ case "$MODE" in
   sync-company) DEVS="a:ben b:anna c:malik"; BRIEF_FILE=waves/briefs/sync-company.md ;;
   *) echo "bad MODE"; exit 1 ;;
 esac
-[ "$BRIEF" = AGENT_BRIEF.md ] || BRIEF_FILE=$BRIEF   # a brief typed by hand wins
+[[ "$BRIEF" = AGENT_BRIEF.md ]] || BRIEF_FILE=$BRIEF   # a brief typed by hand wins
 SDK=${ANDROID_HOME:-/usr/local/lib/android/sdk}
 ser() { case $1 in a) echo emulator-5554 ;; b) echo emulator-5556 ;; c) echo emulator-5558 ;; esac; }
 mkdir -p results/sync
 adb -s emulator-5554 wait-for-device
 for d in $DEVS; do
-  k=${d%%:*}; [ "$k" = a ] && continue
+  k=${d%%:*}; [[ "$k" = a ]] && continue
   port=$((5554 + 2 * ($(printf '%d' "'$k") - 97)))
   echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd -n "sync_$k" -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force >/dev/null
   nohup "$SDK/emulator/emulator" -avd "sync_$k" -port "$port" -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -dns-server 127.0.0.1 -memory 2560 -cores 2 > "/tmp/emu_$k.log" 2>&1 &
-  for i in $(seq 1 120); do [ "$(adb -s "emulator-$port" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 5; done
+  for i in $(seq 1 120); do [[ "$(adb -s "emulator-$port" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]] && break; sleep 5; done
   for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb -s "emulator-$port" shell settings put global $s 0; done
 done
 for d in $DEVS; do
@@ -33,7 +33,7 @@ source scripts/llm_env.sh || exit 1
 ALLOWED="Bash(bash waves/dev.sh:*),Bash(sleep:*),Bash(ls:*),Bash(mkdir:*),Read(AGENT_BRIEF.md),Read(waves/brief.md),Read(waves/briefs/**),Read(personas.json),Read(results/**),Write(./results/**),Edit(./results/**)"
 # The agent gets an env allowlist: no logins list, service-role key, passphrase or GitHub token.
 KEEP=""; for v in PATH HOME LANG TERM TMPDIR ANDROID_HOME ANDROID_SDK_ROOT APP_ID MODEL CLAUDE_CODE_OAUTH_TOKEN ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN ANTHROPIC_BASE_URL ANTHROPIC_MODEL ANTHROPIC_DEFAULT_OPUS_MODEL ANTHROPIC_DEFAULT_SONNET_MODEL ANTHROPIC_DEFAULT_HAIKU_MODEL CLAUDE_CODE_SUBAGENT_MODEL FORCE_PROMPT_CACHING_5M AGENT_TOOLS; do
-  [ -n "${!v+x}" ] && KEEP="$KEEP $v=${!v}"
+  [[ -n "${!v+x}" ]] && KEEP="$KEEP $v=${!v}"
 done
 env -i $KEEP claude -p "Read $BRIEF_FILE, then do it until the final report. One agent, several phones: $PEOPLE. Every adb, screenshot and type command goes through 'bash waves/dev.sh <a|b|c> ...' (see the brief); there is no other way to reach a phone. Screenshots go to results/sync/ named <device>-<NN> (a-01, b-01...)." \
   --model "${MODEL:-sonnet}" --max-turns 600 --output-format json --tools "$AGENT_TOOLS" --allowedTools "$ALLOWED" \

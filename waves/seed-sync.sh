@@ -19,7 +19,7 @@ cred() { printf '%s\n' "$TEST_EMAIL_LOGINS" | grep "^$1=" | head -1 | cut -d= -f
 api() { # on failure print the HTTP status and the server's error body (never the request: it can hold a password)
   local out code; out=$(mktemp)
   code=$(curl -sS -o "$out" -w '%{http_code}' -H "apikey: $K" -H "Authorization: Bearer ${TOKEN:-$K}" -H "Content-Type: application/json" "$@") || { rm -f "$out"; return 1; }
-  if [ "$code" -ge 400 ]; then echo "seed: HTTP $code: $(head -c 400 "$out")" >&2; rm -f "$out"; return 1; fi
+  if [[ "$code" -ge 400 ]]; then echo "seed: HTTP $code: $(head -c 400 "$out")" >&2; rm -f "$out"; return 1; fi
   cat "$out"; rm -f "$out"
 }
 login() { # sets TOKEN_<persona> and ID_<persona>
@@ -37,9 +37,9 @@ done
 oid=ID_$OWNER
 G=$(TOKEN=$K api -G "$URL/rest/v1/groups" --data-urlencode "select=id" --data-urlencode "name=eq.$NAME" \
   --data-urlencode "created_by=eq.${!oid}" --data-urlencode "deleted_at=is.null" --data-urlencode "limit=1" | jq -r '.[0].id // empty')
-if [ -z "$G" ]; then
+if [[ -z "$G" ]]; then
   tok=TOKEN_$OWNER
-  if [ "$TYPE" = company ]; then # staging only: a second company needs a paid slot, so give the owner a fake active one
+  if [[ "$TYPE" = company ]]; then # staging only: a second company needs a paid slot, so give the owner a fake active one
     TOKEN=$K api -X POST "$URL/rest/v1/company_slots?on_conflict=store_txn_id" -H "Prefer: resolution=ignore-duplicates" \
       -d "$(jq -n --arg p "${!oid}" --arg t "seed-sync-$OWNER" '{store_txn_id:$t,profile_id:$p,active:true}')" >/dev/null
   fi
@@ -51,11 +51,11 @@ for p in $OTHERS; do
   pid=ID_$p
   row=$(TOKEN=$K api -G "$URL/rest/v1/group_members" --data-urlencode "select=id,left_at" --data-urlencode "group_id=eq.$G" \
     --data-urlencode "profile_id=eq.${!pid}" --data-urlencode "limit=1")
-  if [ "$(jq length <<<"$row")" = 0 ]; then
+  if [[ "$(jq length <<<"$row")" = 0 ]]; then
     TOKEN=$K api -X POST "$URL/rest/v1/group_members" \
       -d "$(jq -n --arg g "$G" --arg p "${!pid}" '{group_id:$g,profile_id:$p,role:"member",joined_via:"seed"}')" >/dev/null
     echo "added $p"
-  elif [ "$(jq -r '.[0].left_at' <<<"$row")" != null ]; then
+  elif [[ "$(jq -r '.[0].left_at' <<<"$row")" != null ]]; then
     TOKEN=$K api -X PATCH "$URL/rest/v1/group_members?id=eq.$(jq -r '.[0].id' <<<"$row")" -d '{"left_at":null}' >/dev/null
     echo "re-added $p"
   fi
