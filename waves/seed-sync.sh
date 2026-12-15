@@ -39,6 +39,10 @@ G=$(TOKEN=$K api -G "$URL/rest/v1/groups" --data-urlencode "select=id" --data-ur
   --data-urlencode "created_by=eq.${!oid}" --data-urlencode "deleted_at=is.null" --data-urlencode "limit=1" | jq -r '.[0].id // empty')
 if [ -z "$G" ]; then
   tok=TOKEN_$OWNER
+  if [ "$TYPE" = company ]; then # staging only: a second company needs a paid slot, so give the owner a fake active one
+    TOKEN=$K api -X POST "$URL/rest/v1/company_slots?on_conflict=store_txn_id" -H "Prefer: resolution=ignore-duplicates" \
+      -d "$(jq -n --arg p "${!oid}" --arg t "seed-sync-$OWNER" '{store_txn_id:$t,profile_id:$p,active:true}')" >/dev/null
+  fi
   G=$(TOKEN=${!tok} api -X POST "$URL/rest/v1/rpc/waves_create_group" \
     -d "$(jq -n --arg n "$NAME" --arg t "$TYPE" '{p_name:$n,p_type:$t,p_currency:"INR"}')" | jq -r .)
   echo "created $NAME"
