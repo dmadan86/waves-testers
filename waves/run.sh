@@ -9,8 +9,8 @@ ANDROID=${1:-anna,ben}
 IOS=${2:-clara}
 MODEARG=()
 case "${MODE:-}" in   # MODE=sync (anna + ben, 2 emulators) | sync-company (ben owner, anna + malik, 3 emulators)
-  sync) MODEARG=(-f mode=sync); ANDROID=anna; IOS=none; BRIEF=waves/briefs/sync-two-devices.md ;;
-  sync-company) MODEARG=(-f mode=sync-company); ANDROID=anna; IOS=none; BRIEF=waves/briefs/sync-company.md ;;
+  sync) MODEARG=(-f mode=sync); ANDROID=anna; IOS=none; BRIEF=${BRIEF:-waves/briefs/sync-two-devices.md} ;;
+  sync-company) MODEARG=(-f mode=sync-company); ANDROID=anna; IOS=none; BRIEF=${BRIEF:-waves/briefs/sync-company.md} ;;
 esac
 args=(${MODEARG[@]+"${MODEARG[@]}"} -f source_repo=dmadan86/waves -f ref="${REF:-main}" -f app_dir=apps/mobile
   -f app_id=app.waves.mobile -f framework=expo
