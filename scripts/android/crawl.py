@@ -33,6 +33,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from dashboard import similarity, screen_elements, title_of  # noqa: E402
+from ecr_trace import parse_xml_bytes  # noqa: E402
 
 SAME = 0.6
 DANGER = re.compile(
@@ -47,16 +48,16 @@ ERROR = re.compile(r"error|invalid|wrong|required|failed|incorrect|erreur|invali
 
 def value_for(field):
     """A test value chosen from what a field says it wants. Search fields are left empty."""
-    said = f"{field['label']} {field['id']}"
-    if field["password"] or re.search(r"pass|mot de passe|pin\b", said, re.I):
+    said = re.sub(r"([a-z])([A-Z])", r"\1 \2", f"{field['label']} {field['id']}")
+    if field["password"] or re.search(r"(?<![a-z])pass|mot de passe|(?<![a-z])pin\b|pincode", said, re.I):
         return "Map-test-123"
     if re.search(r"mail", said, re.I):
         return "map@example.com"
     if SKIP_FIELD.search(said):
         return None
-    if re.search(r"phone|t[ée]l|mobile", said, re.I):
+    if re.search(r"phone|(?<![a-z])t[ée]l|mobile", said, re.I):
         return "0612345678"
-    if re.search(r"zip|postal|code|age\b|number|num[ée]ro|amount|montant|qty|quantit|year|ann[ée]e", said, re.I):
+    if re.search(r"zip|postal|postcode|barcode|(?<![a-z])code|(?<![a-z])age\b|number|num[ée]ro|amount|montant|qty|quantit|year|ann[ée]e", said, re.I):
         return "42"
     if re.search(r"name|nom|pr[ée]nom", said, re.I):
         return "Map Tester"
@@ -65,9 +66,9 @@ def value_for(field):
 
 def read_view(xml_text):
     """What the robot sees on a screen tree: its packages, its fields and the controls it can tap."""
-    try:
-        root = ET.fromstring(xml_text[xml_text.find("<"):]) if "<" in xml_text else ET.Element("hierarchy")
-    except ET.ParseError:
+    raw = xml_text[xml_text.find("<"):].encode("utf-8") if "<" in xml_text else b""
+    root = parse_xml_bytes(raw) if raw else None
+    if root is None:
         root = ET.Element("hierarchy")
     packages, fields, controls = set(), [], []
 
@@ -127,7 +128,8 @@ def control_key(c):
 
 def dangerous(c):
     name = c["label"].strip()
-    return name.lower() in DANGER_EXACT or bool(DANGER.search(name)) or bool(DANGER.search(c["id"].replace("_", " ")))
+    ident = re.sub(r"([a-z])([A-Z])", r"\1 \2", c["id"].replace("_", " "))
+    return name.lower() in DANGER_EXACT or bool(DANGER.search(name)) or bool(DANGER.search(ident))
 
 
 class Phone:

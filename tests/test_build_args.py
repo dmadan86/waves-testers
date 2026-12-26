@@ -63,6 +63,54 @@ class Parse(unittest.TestCase):
         self.assertIn("unbalanced quotes", shown)
         self.assertNotIn("s3cret", shown)
 
+    def test_secret_is_passed_via_stdin_not_python_argv(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        bin_dir = tmp / "bin"
+        bin_dir.mkdir()
+        argv_log = tmp / "python3-argv.log"
+        wrapper = bin_dir / "python3"
+        wrapper.write_text(
+            "#!/usr/bin/env bash\n"
+            'printf \'%s\\n\' "$@" > "$PYTHON_ARGV_LOG"\n'
+            'exec "$REAL_PYTHON3" "$@"\n',
+            encoding="utf-8",
+        )
+        wrapper.chmod(0o755)
+        script = (
+            'set -u; . scripts/build/args.sh; build_args; code=$?; '
+            'echo "code=$code"; for a in ${BUILD_ARGV[@]+"${BUILD_ARGV[@]}"}; do echo "arg=$a"; done'
+        )
+        env = dict(
+            os.environ,
+            PATH=f"{bin_dir}:{os.environ['PATH']}",
+            REAL_PYTHON3=os.path.realpath(shutil.which("python3") or "/usr/bin/python3"),
+            PYTHON_ARGV_LOG=str(argv_log),
+            BUILD_ARGS="--dart-define=API_URL=https://staging.example.com",
+            BUILD_ARGS_SECRET='--dart-define="KEY=s3cret value" -DFLAG=top_s3cret',
+        )
+        proc = subprocess.run(["bash", "-c", script], cwd=ROOT, env=env, capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        args = [l[4:] for l in proc.stdout.splitlines() if l.startswith("arg=")]
+        self.assertEqual(
+            args,
+            [
+                "--dart-define=API_URL=https://staging.example.com",
+                "--dart-define=KEY=s3cret value",
+                "-DFLAG=top_s3cret",
+            ],
+        )
+        recorded_argv = argv_log.read_text(encoding="utf-8")
+        self.assertNotIn("s3cret", recorded_argv)
+        self.assertNotIn("top_s3cret", recorded_argv)
+
+    def test_leading_dash_secret_parsed_cleanly(self):
+        args, shown = parse("", "-n -e --dart-define=KEY=s3cret")
+        self.assertEqual(args, ["-n", "-e", "--dart-define=KEY=s3cret"])
+        self.assertIn("Extra build arguments: 3", shown)
+        self.assertIn("code=0", shown)
+        self.assertNotIn("s3cret", shown)
+
 
 class FlutterBuilds(unittest.TestCase):
     def setUp(self):

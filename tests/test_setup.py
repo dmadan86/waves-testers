@@ -1,5 +1,6 @@
 """setup.sh, offline: stand-ins for gh, git and curl, answers typed on stdin."""
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -73,6 +74,53 @@ class Setup(unittest.TestCase):
         self.assertIn("does not start with sk-ant-oat", proc.stdout)
         self.assertIn("someone/testers is private", proc.stdout)
         self.assertEqual((secrets / "CLAUDE_CODE_OAUTH_TOKEN").read_text(), "something-else")
+
+
+class SetupPowerShell(unittest.TestCase):
+    def setUp(self):
+        self.script = (ROOT / "setup.ps1").read_text(encoding="utf-8")
+        self.code_lines = [
+            line.split("#", 1)[0].strip()
+            for line in self.script.splitlines()
+            if line.strip() and not line.lstrip().startswith("#")
+        ]
+
+    def test_gh_secret_set_uses_stdin_never_command_line_body(self):
+        secret_calls = [line for line in self.code_lines if re.search(r"\bgh\s+secret\s+set\b", line)]
+        self.assertGreaterEqual(len(secret_calls), 2)
+        targets = set()
+        for line in secret_calls:
+            self.assertIsNone(
+                re.search(r"(?:^|\s)(?:--body|-b)(?:\s|=|$)", line),
+                f"setup.ps1 passes a secret on gh's command line: {line}",
+            )
+            match = re.search(r"\|\s*gh\s+secret\s+set\s+(ARTIFACT_PASSPHRASE|\$name)\s*$", line)
+            self.assertIsNotNone(match, f"expected secret to be piped on stdin to gh secret set: {line}")
+            targets.add(match.group(1))
+        self.assertEqual(targets, {"ARTIFACT_PASSPHRASE", "$name"})
+
+    def test_clears_plaintext_secret_variables_and_bstr(self):
+        self.assertIn("Remove-Variable passphrase", self.script)
+        self.assertIn("Remove-Variable plain", self.script)
+        self.assertIn("ZeroFreeBSTR", self.script)
+
+    def test_checks_an_api_key_like_setup_sh_with_the_key_in_a_header(self):
+        # as setup.sh: the free models endpoint, and a refused key is asked for again
+        checks = [line for line in self.code_lines if "api.anthropic.com/v1/models" in line]
+        self.assertEqual(len(checks), 1)
+        self.assertIn("Invoke-WebRequest", checks[0])
+        self.assertIn('"x-api-key" = $plain', checks[0])
+        self.assertIn("Anthropic refused this key ($status): paste another one.", self.script)
+        self.assertIn("Key checked with Anthropic.", self.script)
+        # the key never reaches a native command's arguments
+        for line in self.code_lines:
+            if "$plain" in line and "Invoke-WebRequest" not in line:
+                self.assertIsNone(re.search(r"\b(curl|curl\.exe|gh|git|openssl)\b[^|]*\$plain", line), line)
+
+    def test_says_what_setup_sh_says_after_the_choice_and_at_the_end(self):
+        self.assertIn("Claude Code is not installed here", self.script)
+        self.assertIn("like a $kind does", self.script)
+        self.assertIn("bash scripts/collect.sh", self.script)
 
 
 if __name__ == "__main__":

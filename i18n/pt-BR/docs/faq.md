@@ -1,6 +1,6 @@
 # Perguntas frequentes
 
-[English](../../../docs/faq.md) · [简体中文](../../zh-CN/docs/faq.md) · [日本語](../../ja/docs/faq.md) · [Español](../../es/docs/faq.md) · Português · [Tiếng Việt](../../vi/docs/faq.md) · [Türkçe](../../tr/docs/faq.md) · [Deutsch](../../de/docs/faq.md) · [हिन्दी](../../hi/docs/faq.md) · [한국어](../../ko/docs/faq.md) · [العربية](../../ar/docs/faq.md) · [Русский](../../ru/docs/faq.md) · [Bahasa Indonesia](../../id/docs/faq.md) · [Italiano](../../it/docs/faq.md)
+[English](../../../docs/faq.md) · [简体中文](../../zh-CN/docs/faq.md) · [日本語](../../ja/docs/faq.md) · [Español](../../es/docs/faq.md) · Português · [Tiếng Việt](../../vi/docs/faq.md) · [Türkçe](../../tr/docs/faq.md) · [Deutsch](../../de/docs/faq.md) · [हिन्दी](../../hi/docs/faq.md) · [한국어](../../ko/docs/faq.md) · [العربية](../../ar/docs/faq.md) · [Русский](../../ru/docs/faq.md) · [Bahasa Indonesia](../../id/docs/faq.md) · [Italiano](../../it/docs/faq.md) · [Svenska](../../sv/docs/faq.md) · [Polski](../../pl/docs/faq.md) · [Shqip](../../sq/docs/faq.md) · [繁體中文](../../zh-TW/docs/faq.md) · [मराठी](../../mr/docs/faq.md)
 
 ## 20 agentes não acham o mesmo bug 20 vezes?
 
@@ -53,7 +53,7 @@ Sim. Uma persona são algumas linhas no [personas.json](../../../personas.json):
 - **Verificação de acessibilidade** em cada tela: controles sem nome e áreas de toque menores que 48 dp (Android) ou 44 pt (iOS), que o agente confirma na captura.
 - **Resultados criptografados**: os logs de um repositório público são públicos, então tudo é criptografado com a sua chave.
 - **Analytics bloqueado** dentro dos celulares, para os testes nunca mexerem nas suas estatísticas reais.
-- **Um resumo** na sua máquina. Com `SUMMARY_GROUPING=1`, o Claude agrupa os relatórios que descrevem o mesmo bug (uma chamada com o seu login do Claude), então você vê quantas personas encontraram cada um e quais personas encontraram cada tipo de problema. Com `SUMMARY_WEBHOOK_URL` definida, uma versão curta também vai para o seu webhook do Slack ou Discord, só a partir da sua máquina.
+- **Um resumo** na sua máquina. Relatórios que dizem a mesma coisa são juntados sem modelo, e cada problema mostra o que o sustenta ([docs/triage.md](../../../docs/triage.md)). Com `SUMMARY_GROUPING=1`, o Claude agrupa os relatórios que descrevem o mesmo bug (uma chamada com o seu login do Claude), então você vê quantas personas encontraram cada um e quais personas encontraram cada tipo de problema. Com `SUMMARY_WEBHOOK_URL` definida, uma versão curta também vai para o seu webhook do Slack ou Discord, só a partir da sua máquina.
 - **Rascunhos de issues** na sua máquina: `python3 scripts/draft_issues.py runs/<id>` mostra uma issue do GitHub por achado do `SUMMARY.md`, e `--create --repo OWNER/REPO` abre com o `gh` as que você confirmar.
 - **Testes** a cada push, offline e sem celular: verificação de acessibilidade, matriz de personas, resumo, resultados criptografados ([tests/](../../../tests/)).
 

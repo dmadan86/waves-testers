@@ -17,12 +17,14 @@ Install:
 /plugin install mobile-agent-testers@mobile-agent-testers
 ```
 
-Then ask Claude: "set up mobile agent testers for my app". The `setup` skill
-creates the testers repo from the template, points it at your app, writes
-personas for your audience and runs the first batch.
+Then ask Claude: "set up mobile agent testers for my app". You create the
+testers repo yourself from the template's
+[Quick start](https://github.com/pierridotite/mobile-agent-testers#quick-start);
+the `setup` skill then points it at your app, writes personas for your
+audience and runs the first batch.
 
 Network: the workflow runs on GitHub Actions and calls the Claude API from
-there. The plugin itself only runs `gh`, `git` and the scripts of the template.
+there. The plugin downloads no code: it runs `gh` and `git` in the testers repo you created.
 It never reads your credentials: you type them into the setup script in your
 own terminal.
 
