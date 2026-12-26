@@ -151,7 +151,7 @@ const screenInfo = (nn, key) => (nn ? persona(key).screens[nn] : null);
 const screenUrl = (key, nn) => {
   const s = screenInfo(nn, key);
   if (!s) return null;
-  return s.url || `api/screen?persona=${encodeURIComponent(key)}&name=${encodeURIComponent(s.file)}`;
+  return s.url || `api/screen?persona=${encodeURIComponent(key)}&name=${encodeURIComponent(s.file)}&t=${encodeURIComponent(TOKEN)}`;
 };
 const groupTitle = (g) => (g && S.data.groups[g] && S.data.groups[g].title) || "";
 /** The name of a screen: the name of its card (shared by most testers), else the screenshot's own title. */
@@ -768,7 +768,7 @@ function checkBox(n, shot, info) {
 
 async function post(path, key, body) {
   try {
-    const r = await fetch(`${path}?persona=${encodeURIComponent(key)}`, { method: "POST", headers: { "Content-Type": "application/json", "X-Dashboard": "1" }, body: JSON.stringify(body) });
+    const r = await fetch(`${path}?persona=${encodeURIComponent(key)}`, { method: "POST", headers: { "Content-Type": "application/json", "X-Dashboard": "1", "X-Dashboard-Token": TOKEN }, body: JSON.stringify(body) });
     return { ok: r.ok, body: await r.json().catch(() => ({})) };
   } catch (e) {
     return { ok: false, body: { problems: ["The dashboard server does not answer. Is it still running?"] } };
@@ -845,9 +845,20 @@ function wire() {
   window.addEventListener("beforeunload", (e) => { if (S.data && dirtyKeys().length) { e.preventDefault(); e.returnValue = ""; } });
 }
 
+// The server prints a link with a token after #: the token never leaves this machine, and a page
+// of another site cannot read the run without it. Kept for the tab, so a reload keeps working.
+const TOKEN = (() => {
+  const fromLink = new URLSearchParams(location.hash.slice(1)).get("t");
+  try {
+    if (fromLink) sessionStorage.setItem("dashboardToken", fromLink);
+    return fromLink || sessionStorage.getItem("dashboardToken") || "";
+  } catch (_) { return fromLink || ""; }
+})();
+
 async function start() {
   try {
-    let r = await fetch("api/run");
+    let r = await fetch("api/run", { headers: { "X-Dashboard-Token": TOKEN } });
+    if (r.status === 403) { $("#loading").textContent = "Open the link the dashboard printed in your terminal: it holds the token."; return; }
     if (!r.ok) r = await fetch("api/run.json");   // the static demo (scripts/dashboard.py --export)
     S.data = await r.json();
   } catch (e) {

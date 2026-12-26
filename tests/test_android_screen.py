@@ -135,6 +135,69 @@ class AndroidScreenElements(unittest.TestCase):
                 self.assertEqual(saved.size, (540, 1200))
             self.assertTrue((out_dir / "01.xml").exists())
 
+    def test_parse_tree_strips_prefix_and_parses_valid_xml(self):
+        root, body = android_screen.parse_tree("adb warning\n" + SAMPLE_XML)
+        self.assertIsNotNone(root)
+        self.assertTrue(body.startswith("<hierarchy"))
+        self.assertEqual(len(android_screen.elements(root, 1080, 2400)), 5)
+
+    def test_parse_tree_refuses_doctype_entity_nul_and_oversized(self):
+        doctype = '<!DOCTYPE x [<!ENTITY a "secret">]><hierarchy><node clickable="true" text="&a;" bounds="[0,0][200,100]"/></hierarchy>'
+        root, body = android_screen.parse_tree(doctype)
+        self.assertIsNone(root)
+        self.assertEqual(body, "")
+
+        entity_only = '<!entity x "y"><hierarchy/>'
+        self.assertEqual(android_screen.parse_tree(entity_only), (None, ""))
+
+        nul = '<hierarchy><node text="a\x00b"/></hierarchy>'
+        self.assertEqual(android_screen.parse_tree(nul), (None, ""))
+
+        self.assertEqual(android_screen.parse_tree("no xml here"), (None, ""))
+
+        oversized = "<hierarchy>" + ("a" * (5_000_000 + 1)) + "</hierarchy>"
+        self.assertEqual(android_screen.parse_tree(oversized), (None, ""))
+
+    @unittest.skipUnless(HAS_PIL, "Pillow is not installed")
+    def test_cli_refuses_doctype_xml_from_adb(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            bin_dir = tmp / "bin"
+            bin_dir.mkdir()
+            adb_bin = bin_dir / "adb"
+            adb_bin.write_text(FAKE_ADB, encoding="utf-8")
+            adb_bin.chmod(0o755)
+            fake_png = tmp / "in.png"
+            Image.new("RGB", (1080, 2400), (240, 240, 240)).save(fake_png)
+            fake_xml = tmp / "ui.xml"
+            fake_xml.write_text(
+                '<!DOCTYPE x [<!ENTITY a "Injected">]><hierarchy>'
+                '<node class="android.widget.Button" clickable="true" text="&a;" bounds="[100,200][500,400]" />'
+                '</hierarchy>',
+                encoding="utf-8",
+            )
+            out_dir = tmp / "out"
+            env = dict(
+                os.environ,
+                PATH=f"{bin_dir}:{os.environ['PATH']}",
+                RUNNER_TEMP=str(tmp),
+                FAKE_PNG=str(fake_png),
+                FAKE_XML=str(fake_xml),
+            )
+            env.pop("COLOR_FILTER", None)
+            env.pop("ECR_ACTION_LOG", None)
+            done = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/android/screen.py"), str(out_dir), "01"],
+                cwd=ROOT,
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertNotIn("Injected", done.stdout)
+            self.assertEqual((out_dir / "01.xml").read_text(encoding="utf-8"), "")
+
 
 if __name__ == "__main__":
     unittest.main()

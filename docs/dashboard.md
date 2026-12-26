@@ -8,7 +8,7 @@ Each Android tester leaves its path in `trace.json` ([docs/replay.md](replay.md)
 
 ```bash
 bash scripts/collect.sh <run id>                 # decrypts the results into runs/<run id>/
-python3 scripts/dashboard.py runs/<run id>       # opens http://127.0.0.1:8765
+python3 scripts/dashboard.py runs/<run id>       # opens http://127.0.0.1:8765/#t=<token>
 python3 scripts/dashboard.py --demo              # the runs in dashboard/demo-data (LocalSend), else a made-up run
 python3 scripts/dashboard.py runs/<map run> runs/<run id>   # several runs on one map
 ```

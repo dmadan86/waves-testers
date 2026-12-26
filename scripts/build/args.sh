@@ -11,10 +11,10 @@ build_args() {
   local all="${BUILD_ARGS:-} ${BUILD_ARGS_SECRET:-}" out a
   BUILD_ARGV=()
   case "$all" in *[![:space:]]*) ;; *) return 0 ;; esac
-  # never print the values: the secret part must stay out of the public log
-  out=$(python3 -c 'import shlex, sys
-for a in shlex.split(sys.argv[1]):
-    print(a)' "$all" 2>/dev/null) || { echo "::error::build_args or the BUILD_ARGS secret has unbalanced quotes"; return 1; }
+  # never print the values or pass them via argv: the secret part must stay out of logs and process listings
+  out=$(printf '%s' "$all" | python3 -c 'import shlex, sys
+for a in shlex.split(sys.stdin.read()):
+    print(a)' 2>/dev/null) || { echo "::error::build_args or the BUILD_ARGS secret has unbalanced quotes"; return 1; }
   while IFS= read -r a; do [ -n "$a" ] && BUILD_ARGV+=("$a"); done <<EOF
 $out
 EOF
